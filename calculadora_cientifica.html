@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Científica Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            transition: background 0.3s ease;
+        }
+
+        body.light-mode {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        .container {
+            display: flex;
+            gap: 20px;
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        .calculator {
+            background: #1e1e2e;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 400px;
+            transition: all 0.3s ease;
+        }
+
+        body.light-mode .calculator {
+            background: #ffffff;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+        }
+
+        .history-panel {
+            background: #16213e;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 300px;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+
+        body.light-mode .history-panel {
+            background: #f8f9fa;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .title {
+            color: #667eea;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .theme-toggle {
+            background: #2a2a3e;
+            border: none;
+            color: #ffd700;
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 24px;
+            transition: all 0.3s ease;
+        }
+
+        body.light-mode .theme-toggle {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.05);
+        }
+
+        .display {
+            background: #0f0f1e;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        body.light-mode .display {
+            background: #f0f0f0;
+        }
+
+        .input {
+            color: #aaa;
+            font-size: 14px;
+            margin-bottom: 8px;
+            min-height: 20px;
+        }
+
+        body.light-mode .input {
+            color: #666;
+        }
+
+        .output {
+            color: #667eea;
+            font-size: 36px;
+            font-weight: 600;
+            word-wrap: break-word;
+            word-break: break-all;
+            max-width: 100%;
+        }
+
+        body.light-mode .output {
+            color: #333;
+        }
+
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: white;
+            background: #2a2a3e;
+        }
+
+        body.light-mode .btn {
+            background: #e8e8e8;
+            color: #333;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn.operator {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn.operator:hover {
+            background: #7b8ff0;
+        }
+
+        .btn.equals {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            grid-column: span 2;
+            color: white;
+        }
+
+        .btn.equals:hover {
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn.clear {
+            background: #ff6b6b;
+            grid-column: span 2;
+            color: white;
+        }
+
+        .btn.clear:hover {
+            background: #ff8787;
+        }
+
+        .btn.delete {
+            background: #ffa07a;
+            color: white;
+        }
+
+        .btn.delete:hover {
+            background: #ffb39d;
+        }
+
+        .scientific-section {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #2a2a3e;
+            border-radius: 10px;
+        }
+
+        body.light-mode .scientific-section {
+            background: #f0f0f0;
+        }
+
+        .scientific-section .btn {
+            font-size: 13px;
+            padding: 12px 8px;
+            background: #3a3a4e;
+        }
+
+        body.light-mode .scientific-section .btn {
+            background: #ddd;
+        }
+
+        .history-title {
+            color: #667eea;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        body.light-mode .history-title {
+            color: #333;
+        }
+
+        .history-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .history-item {
+            background: #0f0f1e;
+            padding: 12px;
+            border-radius: 8px;
+            color: #aaa;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-left: 3px solid #667eea;
+        }
+
+        body.light-mode .history-item {
+            background: #e8e8e8;
+            color: #333;
+        }
+
+        .history-item:hover {
+            background: #1a1a2e;
+            color: #667eea;
+            padding-left: 16px;
+        }
+
+        body.light-mode .history-item:hover {
+            background: #ddd;
+            color: #667eea;
+        }
+
+        .history-empty {
+            color: #666;
+            text-align: center;
+            padding: 40px 20px;
+            font-size: 14px;
+        }
+
+        body.light-mode .history-empty {
+            color: #999;
+        }
+
+        .clear-history-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            margin-top: auto;
+        }
+
+        .clear-history-btn:hover {
+            background: #ff8787;
+        }
+
+        @media (max-width: 900px) {
+            .container {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .calculator, .history-panel {
+                width: 100%;
+                max-width: 400px;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #2a2a3e;
+            border-radius: 10px;
+        }
+
+        body.light-mode ::-webkit-scrollbar-track {
+            background: #e8e8e8;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #7b8ff0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="calculator">
+            <div class="header">
+                <div class="title">Cal Pro</div>
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+
+            <div class="display">
+                <div class="input" id="input"></div>
+                <div class="output" id="output">0</div>
+            </div>
+
+            <div class="scientific-section">
+                <button class="btn" onclick="appendConstant('π')">π</button>
+                <button class="btn" onclick="appendConstant('e')">e</button>
+                <button class="btn operator" onclick="toggleSign()">±</button>
+                <button class="btn operator" onclick="appendOperator('%')">%</button>
+
+                <button class="btn" onclick="scientificFunc('sin')">sin</button>
+                <button class="btn" onclick="scientificFunc('cos')">cos</button>
+                <button class="btn" onclick="scientificFunc('tan')">tan</button>
+                <button class="btn operator" onclick="appendOperator('^')">x^y</button>
+
+                <button class="btn" onclick="scientificFunc('log')">log</button>
+                <button class="btn" onclick="scientificFunc('ln')">ln</button>
+                <button class="btn" onclick="scientificFunc('sqrt')">√</button>
+                <button class="btn operator" onclick="appendOperator('!')">n!</button>
+            </div>
+
+            <div class="buttons-grid">
+                <button class="btn clear" onclick="clearDisplay()">AC</button>
+                <button class="btn delete" onclick="deleteLastChar()">⌫</button>
+
+                <button class="btn" onclick="appendNumber('7')">7</button>
+                <button class="btn" onclick="appendNumber('8')">8</button>
+                <button class="btn" onclick="appendNumber('9')">9</button>
+                <button class="btn operator" onclick="appendOperator('/')">÷</button>
+
+                <button class="btn" onclick="appendNumber('4')">4</button>
+                <button class="btn" onclick="appendNumber('5')">5</button>
+                <button class="btn" onclick="appendNumber('6')">6</button>
+                <button class="btn operator" onclick="appendOperator('*')">×</button>
+
+                <button class="btn" onclick="appendNumber('1')">1</button>
+                <button class="btn" onclick="appendNumber('2')">2</button>
+                <button class="btn" onclick="appendNumber('3')">3</button>
+                <button class="btn operator" onclick="appendOperator('-')">−</button>
+
+                <button class="btn" onclick="appendNumber('0')">0</button>
+                <button class="btn" onclick="appendNumber('.')">.</button>
+                <button class="btn" onclick="appendOperator('(')">( )</button>
+                <button class="btn operator" onclick="appendOperator('+')">+</button>
+
+                <button class="btn equals" onclick="calculate()">=</button>
+            </div>
+        </div>
+
+        <div class="history-panel">
+            <div class="history-title">Historial</div>
+            <div class="history-list" id="historyList">
+                <div class="history-empty">Sin operaciones aún</div>
+            </div>
+            <button class="clear-history-btn" onclick="clearHistory()">Limpiar historial</button>
+        </div>
+    </div>
+
+    <script>
+        let display = '0';
+        let input = '';
+        let history = JSON.parse(localStorage.getItem('calcHistory')) || [];
+        const themeMode = localStorage.getItem('themeMode') || 'dark';
+
+        if (themeMode === 'light') {
+            document.body.classList.add('light-mode');
+            document.querySelector('.theme-toggle').textContent = '☀️';
+        }
+
+        updateDisplay();
+        updateHistory();
+
+        function appendNumber(num) {
+            if (display === '0' && num !== '.') {
+                display = num;
+            } else if (num === '.' && display.includes('.')) {
+                return;
+            } else {
+                display += num;
+            }
+            updateDisplay();
+        }
+
+        function appendOperator(op) {
+            if (op === '(') {
+                display += '(';
+            } else if (op === ')') {
+                display += ')';
+            } else if (op === '!') {
+                try {
+                    display = factorial(parseFloat(display)).toString();
+                } catch (e) {
+                    display = 'Error';
+                }
+            } else {
+                if (display && display !== '0') {
+                    display += op;
+                }
+            }
+            updateDisplay();
+        }
+
+        function appendConstant(constant) {
+            if (display === '0') {
+                display = constant;
+            } else {
+                display += constant;
+            }
+            updateDisplay();
+        }
+
+        function scientificFunc(func) {
+            try {
+                let num = parseFloat(display);
+                let result;
+
+                switch (func) {
+                    case 'sin':
+                        result = Math.sin(num * Math.PI / 180);
+                        break;
+                    case 'cos':
+                        result = Math.cos(num * Math.PI / 180);
+                        break;
+                    case 'tan':
+                        result = Math.tan(num * Math.PI / 180);
+                        break;
+                    case 'log':
+                        result = Math.log10(num);
+                        break;
+                    case 'ln':
+                        result = Math.log(num);
+                        break;
+                    case 'sqrt':
+                        result = Math.sqrt(num);
+                        break;
+                }
+
+                display = result.toString();
+            } catch (e) {
+                display = 'Error';
+            }
+            updateDisplay();
+        }
+
+        function toggleSign() {
+            let num = parseFloat(display);
+            display = (-num).toString();
+            updateDisplay();
+        }
+
+        function deleteLastChar() {
+            if (display.length > 1) {
+                display = display.slice(0, -1);
+            } else {
+                display = '0';
+            }
+            updateDisplay();
+        }
+
+        function clearDisplay() {
+            display = '0';
+            input = '';
+            updateDisplay();
+        }
+
+        function calculate() {
+            try {
+                let expression = display
+                    .replace(/π/g, Math.PI)
+                    .replace(/e(?![xp])/g, Math.E)
+                    .replace(/÷/g, '/')
+                    .replace(/×/g, '*')
+                    .replace(/−/g, '-')
+                    .replace(/\^/g, '**');
+
+                let result = eval(expression);
+
+                if (!isFinite(result)) {
+                    display = 'Infinito';
+                } else if (isNaN(result)) {
+                    display = 'Error';
+                } else {
+                    result = Math.round(result * 1e10) / 1e10;
+                    addToHistory(`${display} = ${result}`);
+                    display = result.toString();
+                }
+            } catch (e) {
+                display = 'Error';
+            }
+            updateDisplay();
+        }
+
+        function factorial(n) {
+            if (n < 0) return NaN;
+            if (n === 0 || n === 1) return 1;
+            if (n > 170) return Infinity;
+
+            let result = 1;
+            for (let i = 2; i <= n; i++) {
+                result *= i;
+            }
+            return result;
+        }
+
+        function updateDisplay() {
+            document.getElementById('output').textContent = display;
+            document.getElementById('input').textContent = input;
+        }
+
+        function addToHistory(item) {
+            history.unshift(item);
+            if (history.length > 50) history.pop();
+            localStorage.setItem('calcHistory', JSON.stringify(history));
+            updateHistory();
+        }
+
+        function updateHistory() {
+            const historyList = document.getElementById('historyList');
+            if (history.length === 0) {
+                historyList.innerHTML = '<div class="history-empty">Sin operaciones aún</div>';
+                return;
+            }
+
+            historyList.innerHTML = history.map((item, index) =>
+                `<div class="history-item" onclick="useFromHistory('${item}')">${item}</div>`
+            ).join('');
+        }
+
+        function useFromHistory(item) {
+            display = item.split(' = ')[1] || item;
+            updateDisplay();
+        }
+
+        function clearHistory() {
+            if (confirm('¿Deseas limpiar el historial?')) {
+                history = [];
+                localStorage.setItem('calcHistory', JSON.stringify(history));
+                updateHistory();
+            }
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('light-mode');
+            const isLight = document.body.classList.contains('light-mode');
+            document.querySelector('.theme-toggle').textContent = isLight ? '☀️' : '🌙';
+            localStorage.setItem('themeMode', isLight ? 'light' : 'dark');
+        }
+
+        // Teclado
+        document.addEventListener('keydown', (e) => {
+            if (e.key >= '0' && e.key <= '9') appendNumber(e.key);
+            else if (e.key === '.') appendNumber('.');
+            else if (e.key === '+' || e.key === '-' || e.key === '*' || e.key === '/') appendOperator(e.key);
+            else if (e.key === 'Enter') calculate();
+            else if (e.key === 'Backspace') deleteLastChar();
+            else if (e.key === 'Escape') clearDisplay();
+        });
+    </script>
+</body>
+</html>
